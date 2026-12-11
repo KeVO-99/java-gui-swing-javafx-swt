@@ -1,0 +1,9 @@
+target/
+*.class
+.idea/
+*.iml
+
+# Metadata que NetBeans genera automaticamente al abrir un proyecto Maven
+# (equivalente a .idea/ de IntelliJ). Se recrea sola; no se versiona.
+nbproject/private/
+nbproject/project.properties

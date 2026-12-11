@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>mx.kevinvelazquez.gui</groupId>
+  <artifactId>velazquez-kevin-r3-u2</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>Librerias Graficas Java - Swing, JavaFX y SWT</name>
+  <description>
+    Proyecto comparativo de interfaces graficas en Java. Presenta una ventana
+    lanzadora en Swing que abre, cada una en su propia ventana, una demostracion
+    equivalente de 5 controles graficos construida con Swing, JavaFX y SWT
+    (Standard Widget Toolkit).
+  </description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+
+    <!-- Version unica del framework JavaFX para todos los sistemas operativos -->
+    <javafx.version>26.0.2</javafx.version>
+    <!-- Version unica de los binarios nativos de SWT para todos los sistemas operativos -->
+    <swt.version>3.134.0</swt.version>
+
+    <!-- Estas dos propiedades son sobreescritas por el perfil de SO/arquitectura
+         que se active automaticamente segun la maquina donde se ejecute Maven
+         (ver seccion <profiles> mas abajo). Los valores por defecto cubren
+         Windows 64 bits para que "mvn -version" y herramientas del IDE que no
+         disparan perfiles no fallen. -->
+    <javafx.platform>win</javafx.platform>
+    <swt.artifactId>org.eclipse.swt.win32.win32.x86_64</swt.artifactId>
+
+    <main.launcher.class>mx.kevinvelazquez.gui.launcher.Launcher</main.launcher.class>
+    <!-- Misma clase principal expuesta con el nombre de propiedad que
+         NetBeans y el exec-maven-plugin buscan por convencion, para que
+         "Run Project" (F6) en NetBeans y "mvn exec:java"/"mvn exec:exec"
+         encuentren automaticamente la clase a ejecutar. -->
+    <exec.mainClass>${main.launcher.class}</exec.mainClass>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-controls</artifactId>
+        <version>${javafx.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Swing y AWT: incluidos en el JDK, no requieren dependencia externa. -->
+
+    <!-- JavaFX: artefacto con clasificador especifico de plataforma.
+         El valor de ${javafx.platform} lo define el perfil activo. -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
+    </dependency>
+
+    <!-- SWT: el artifactId completo (no solo el clasificador) cambia por
+         plataforma y arquitectura. ${swt.artifactId} lo define el perfil activo. -->
+    <dependency>
+      <groupId>org.eclipse.platform</groupId>
+      <artifactId>${swt.artifactId}</artifactId>
+      <version>${swt.version}</version>
+    </dependency>
+  </dependencies>
+
+  <!--
+    Perfiles de sistema operativo / arquitectura.
+    Maven activa automaticamente el que coincide con la maquina donde se
+    ejecuta el build (no hay que indicar nada a mano). Cada perfil fija
+    el clasificador correcto de JavaFX y el artifactId nativo correcto de SWT.
+  -->
+  <profiles>
+    <profile>
+      <id>windows-x64</id>
+      <activation>
+        <os>
+          <family>windows</family>
+          <arch>amd64</arch>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>win</javafx.platform>
+        <swt.artifactId>org.eclipse.swt.win32.win32.x86_64</swt.artifactId>
+      </properties>
+    </profile>
+
+    <profile>
+      <id>macos-x64</id>
+      <activation>
+        <os>
+          <family>mac</family>
+          <arch>x86_64</arch>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>mac</javafx.platform>
+        <swt.artifactId>org.eclipse.swt.cocoa.macosx.x86_64</swt.artifactId>
+      </properties>
+    </profile>
+
+    <profile>
+      <id>macos-aarch64</id>
+      <activation>
+        <os>
+          <family>mac</family>
+          <arch>aarch64</arch>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>mac-aarch64</javafx.platform>
+        <swt.artifactId>org.eclipse.swt.cocoa.macosx.aarch64</swt.artifactId>
+      </properties>
+    </profile>
+
+    <profile>
+      <id>linux-x64</id>
+      <activation>
+        <os>
+          <family>unix</family>
+          <name>linux</name>
+          <arch>amd64</arch>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>linux</javafx.platform>
+        <swt.artifactId>org.eclipse.swt.gtk.linux.x86_64</swt.artifactId>
+      </properties>
+    </profile>
+
+    <profile>
+      <id>linux-aarch64</id>
+      <activation>
+        <os>
+          <family>unix</family>
+          <name>linux</name>
+          <arch>aarch64</arch>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>linux-aarch64</javafx.platform>
+        <swt.artifactId>org.eclipse.swt.gtk.linux.aarch64</swt.artifactId>
+      </properties>
+    </profile>
+  </profiles>
+
+  <build>
+    <finalName>${project.artifactId}</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.1</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>${main.launcher.class}</mainClass>
+              <addClasspath>true</addClasspath>
+              <classpathPrefix>dependency/</classpathPrefix>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+
+      <!-- mvn exec:java  -> ejecuta el lanzador Swing directamente.
+           NOTA: exec:java corre la clase principal DENTRO de la JVM de
+           Maven, con su propio classloader; System.getProperty("java.class.path")
+           no refleja alli las dependencias del proyecto. Por eso Launcher.java
+           NO depende de esa propiedad para lanzar las demos: usa el recurso
+           classpath.txt generado por maven-dependency-plugin (ver mas abajo),
+           que funciona igual sin importar como se inicio el lanzador
+           (mvn exec:java, NetBeans, java -cp, java -jar, etc.). -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>${main.launcher.class}</mainClass>
+        </configuration>
+      </plugin>
+
+      <!-- mvn package -> copia todas las dependencias (incluidos los jars
+           nativos de JavaFX y SWT para la plataforma actual) a
+           target/dependency, para ejecutar con:
+           java -cp "target/classes;target/dependency/*" mx.kevinvelazquez.gui.launcher.Launcher
+           (usar ":" en vez de ";" en macOS/Linux).
+
+           Deliberadamente NO se genera un jar "fat/shaded": tanto JavaFX
+           como SWT empaquetan en sus jars nativos archivos .dll/.so con el
+           MISMO nombre (por ejemplo msvcp140.dll, ucrtbase.dll, vcruntime140.dll
+           en Windows). Un jar sombreado fusiona esos recursos y uno de los dos
+           conjuntos de binarios termina sobrescrito, lo que produce en
+           tiempo de ejecucion el error de SWT
+           "Libraries for platform win32 cannot be loaded because of
+           incompatible environment". Mantener cada dependencia en su propio
+           jar evita por completo esa colision. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.7.1</version>
+        <executions>
+          <execution>
+            <id>copy-dependencies</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/dependency</outputDirectory>
+              <overWriteReleases>false</overWriteReleases>
+              <overWriteSnapshots>true</overWriteSnapshots>
+              <overWriteIfNewer>true</overWriteIfNewer>
+            </configuration>
+          </execution>
+
+          <!-- Genera target/classes/classpath.txt con la ruta absoluta de
+               cada dependencia resuelta (el jar de JavaFX y el de SWT que
+               correspondan a este SO/arquitectura). Al terminar en
+               target/classes queda disponible como recurso de classpath en
+               tiempo de ejecucion (Launcher.class.getResourceAsStream("/classpath.txt")),
+               sin importar la herramienta que haya iniciado el proceso
+               (NetBeans, mvn exec:java/exec:exec, java -cp, java -jar...).
+               Esto es lo que permite que el lanzador arranque correctamente
+               las demos de Swing/JavaFX/SWT en cualquier entorno. -->
+          <execution>
+            <id>generate-classpath-resource</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>build-classpath</goal>
+            </goals>
+            <configuration>
+              <outputFile>${project.build.outputDirectory}/classpath.txt</outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

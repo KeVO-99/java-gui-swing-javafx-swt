@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Acciones de proyecto para NetBeans (Run Project / Debug Project).
+
+  NetBeans reconoce este proyecto como Maven automaticamente por la
+  presencia de pom.xml (Archivo > Abrir Proyecto sobre esta carpeta). Este
+  archivo solo fija explicitamente que clase ejecutar al presionar
+  "Ejecutar proyecto" (F6) / "Depurar proyecto", usando el token %classpath
+  que NetBeans sustituye por el classpath de ejecucion completo del
+  proyecto (target/classes + todas las dependencias resueltas, incluido el
+  jar nativo de SWT y el de JavaFX que correspondan al SO/arquitectura
+  activados por los perfiles de pom.xml).
+
+  No es necesario para "Ejecutar archivo" (Mayus+F6) sobre cualquiera de las
+  clases con main() del proyecto (Launcher, SwingDemo, JavaFxLauncher,
+  SwtDemo): eso ya funciona con el soporte Maven nativo de NetBeans sin
+  configuracion adicional.
+-->
+<actions>
+    <action>
+        <actionName>run</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:exec</goal>
+        </goals>
+        <properties>
+            <exec.executable>java</exec.executable>
+            <exec.args>-cp %classpath mx.kevinvelazquez.gui.launcher.Launcher</exec.args>
+        </properties>
+    </action>
+    <action>
+        <actionName>debug</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:exec</goal>
+        </goals>
+        <properties>
+            <exec.executable>java</exec.executable>
+            <exec.args>-cp %classpath -Xdebug -Xrunjdwp:transport=dt_socket,server=n,address=${jpda.address} mx.kevinvelazquez.gui.launcher.Launcher</exec.args>
+            <jpda.listen>true</jpda.listen>
+        </properties>
+    </action>
+</actions>
